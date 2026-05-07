@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inovexus Event Report — May 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e2a;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8eaf0;
+    --muted: #7b8099;
+    --accent: #e8b84b;
+    --accent2: #4b7be8;
+    --green: #3ecf8e;
+    --red: #e84b4b;
+    --amber: #e8914b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 64px 64px 48px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    background: linear-gradient(135deg, #0d0f14 0%, #111520 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,184,75,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-left .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .header-left h1 span { color: var(--accent); }
+  .header-left .subtitle {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 440px;
+  }
+  .header-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .header-right .date-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-right .date {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    background: rgba(62,207,142,0.1);
+    border: 1px solid rgba(62,207,142,0.25);
+    color: var(--green);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* CONTENT */
+  .content { padding: 0 64px; }
+
+  /* SECTION */
+  .section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 600px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .kpi-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: rgba(232,184,75,0.3); }
+  .kpi-card.highlight {
+    border-color: rgba(232,184,75,0.4);
+    background: linear-gradient(135deg, rgba(232,184,75,0.06) 0%, var(--bg2) 100%);
+  }
+  .kpi-card.record::after {
+    content: 'ALL-TIME HIGH';
+    position: absolute;
+    top: 10px; right: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: var(--green);
+    background: rgba(62,207,142,0.1);
+    border: 1px solid rgba(62,207,142,0.25);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .kpi-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-delta {
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+  .kpi-delta.neutral { color: var(--muted); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* CHART CONTAINERS */
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .chart-row.triple {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .chart-row.wide {
+    grid-template-columns: 2fr 1fr;
+  }
+  .chart-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .chart-box-title {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .chart-box-title strong {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0;
+    text-transform: none;
+    margin-bottom: 2px;
+  }
+  .chart-wrap { position: relative; }
+
+  /* STARTUP CARDS */
+  .startup-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .startup-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .startup-card:hover {
+    border-color: rgba(232,184,75,0.35);
+    transform: translateY(-2px);
+  }
+  .startup-card.leader {
+    border-color: rgba(232,184,75,0.5);
+    background: linear-gradient(135deg, rgba(232,184,75,0.07) 0%, var(--bg2) 60%);
+  }
+  .startup-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .startup-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.4;
+    min-height: 30px;
+  }
+  .startup-capital {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .startup-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .startup-stat-item { text-align: center; }
+  .startup-stat-num {
+    font-size: 18px;
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+  .startup-stat-num.green { color: var(--green); }
+  .startup-stat-num.red { color: var(--red); }
+  .startup-stat-num.blue { color: var(--accent2); }
+  .startup-stat-label {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .conversion-bar-wrap {
+    margin-top: 8px;
+  }
+  .conversion-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .conversion-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .conversion-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 1s ease;
+  }
+
+  /* PASS REASONS SECTION */
+  .insight-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .insight-box.warning {
+    border-color: rgba(232,145,75,0.4);
+    background: linear-gradient(135deg, rgba(232,145,75,0.05) 0%, var(--bg2) 100%);
+  }
+  .insight-box.opportunity {
+    border-color: rgba(62,207,142,0.3);
+    background: linear-gradient(135deg, rgba(62,207,142,0.04) 0%, var(--bg2) 100%);
+  }
+  .insight-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .insight-label.warn { background: rgba(232,145,75,0.12); color: var(--amber); }
+  .insight-label.opp { background: rgba(62,207,142,0.1); color: var(--green); }
+  .insight-label.info { background: rgba(75,123,232,0.1); color: var(--accent2); }
+  .insight-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .insight-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .insight-body strong { color: var(--text); }
+
+  /* RECOVERABLE TABLE */
+  .recoverable-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .recoverable-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .recoverable-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+  .recoverable-table tr:last-child td { border-bottom: none; }
+  .recoverable-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .investor-name { font-weight: 500; color: #fff; }
+  .investor-email { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .startup-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    margin: 2px;
+  }
+  .tag-interested { background: rgba(62,207,142,0.12); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+  .tag-needinfo { background: rgba(232,145,75,0.12); color: var(--amber); border: 1px solid rgba(232,145,75,0.2); }
+
+  /* PASS REASON BARS */
+  .reason-list { display: flex; flex-direction: column; gap: 16px; }
+  .reason-item {}
+  .reason-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .reason-name { font-size: 13px; font-weight: 500; }
+  .reason-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .reason-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .reason-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.2s ease;
+  }
+  .reason-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* INVESTOR SPOTLIGHTS */
+  .investor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .investor-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    transition: border-color 0.2s;
+  }
+  .investor-card:hover { border-color: rgba(75,123,232,0.4); }
+  .investor-card-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .investor-card-email {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .investor-startups { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  /* BRACKET BREAKDOWN */
+  .bracket-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .bracket-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .bracket-bar-wrap { flex: 1; }
+  .bracket-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bracket-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent2), #7b52e8);
+  }
+  .bracket-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    width: 30px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* AREAS / SKILLS */
+  .area-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .area-tag {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+    transition: all 0.15s;
+  }
+  .area-tag:hover { opacity: 0.8; }
+
+  /* FOOTER */
+  .footer {
+    padding: 40px 64px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .footer-note {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* DIVIDER */
+  .divider-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  /* AREA CHART CUSTOM */
+  .area-startup-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .area-startup-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .area-startup-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .timeline-row {
+    display: flex;
+    gap: 0;
+    margin-top: 8px;
+  }
+  .timeline-event {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .timeline-event::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 1px;
+    height: 40%;
+    background: var(--border);
+    transform: translateY(-50%);
+  }
+  .timeline-event:last-child::after { display: none; }
+
+  /* HOW TO IMPROVE */
+  .improve-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .improve-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .improve-card:hover {
+    border-color: rgba(232,184,75,0.3);
+    transform: translateY(-2px);
+  }
+  .improve-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .improve-card:hover::before { opacity: 1; }
+  .improve-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .improve-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    line-height: 1;
+  }
+  .improve-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .improve-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+  .improve-body strong { color: var(--text); }
+  .improve-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(75,123,232,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(75,123,232,0.2);
+  }
+
+  @media print {
+    body { background: #0d0f14; color: var(--text); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="eyebrow">Post-Event Analysis Report</div>
+    <h1>Inovexus<br><span>Startup Review</span></h1>
+    <p class="subtitle">In-depth breakdown of investor engagement, capital commitment, and actionable follow-up insights from the May 2026 edition.</p>
+  </div>
+  <div class="header-right">
+    <div class="date-label">Event Date</div>
+    <div class="date">May 6, 2026</div>
+    <div class="status-badge">Report Generated May 7, 2026</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- SECTION 1: KPIs -->
+  <div class="section">
+    <div class="section-label">01 — Event Overview</div>
+    <div class="section-title">Current Event at a Glance</div>
+    <p class="section-desc">Five startups pitched to 75 attendees. Here's what the numbers say at the top level — and how this edition compares to every previous Inovexus event.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Attendees</div>
+        <div class="kpi-value">75</div>
+        <div class="kpi-delta down">↓ Lower</div>
+        <div class="kpi-sub">vs. 81 last event (Q1 2026)</div>
+      </div>
+      <div class="kpi-card record">
+        <div class="kpi-label">Unique Scans</div>
+        <div class="kpi-value accent">56</div>
+        <div class="kpi-delta up">↑ +24% vs. Q1 2026</div>
+        <div class="kpi-sub">74.7% scan rate</div>
+      </div>
+      <div class="kpi-card record">
+        <div class="kpi-label">Complete Responses</div>
+        <div class="kpi-value accent">29</div>
+        <div class="kpi-delta up">↑ All-time high</div>
+        <div class="kpi-sub">51.8% completion rate</div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Potential Capital</div>
+        <div class="kpi-value accent">€432k</div>
+        <div class="kpi-delta down">↓ Lower</div>
+        <div class="kpi-sub">2nd highest ever after Q1 2026</div>
+      </div>
+      <div class="kpi-card record">
+        <div class="kpi-label">Mentoring Interest</div>
+        <div class="kpi-value accent">11</div>
+        <div class="kpi-delta up">↑ All-time high (tied)</div>
+        <div class="kpi-sub">38% of respondents</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: HISTORICAL TRENDS -->
+  <div class="section">
+    <div class="section-label">02 — Historical Benchmarking</div>
+    <div class="section-title">Performance Across All Events</div>
+    <p class="section-desc">Tracking six events from Q3 2024 to today. The current edition breaks records on scans and responses — even with slightly fewer attendees.</p>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-box-title"><strong>Capital Committed (€)</strong>Potential investment per event</div>
+        <div class="chart-wrap"><canvas id="capitalChart" height="180"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title"><strong>Unique Scans & Complete Responses</strong>Engagement funnel over time</div>
+        <div class="chart-wrap"><canvas id="scansChart" height="180"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-box-title"><strong>Attendees</strong>Audience size per event</div>
+        <div class="chart-wrap"><canvas id="attendeesChart" height="160"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title"><strong>Mentoring Interest</strong>Attendees seeking mentor connections</div>
+        <div class="chart-wrap"><canvas id="mentoringChart" height="160"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: STARTUP BREAKDOWN -->
+  <div class="section">
+    <div class="section-label">03 — Startup Performance</div>
+    <div class="section-title">Results by Startup</div>
+    <p class="section-desc">Live investor decisions across all five pitching startups. Conversion rate = interested / (interested + passed).</p>
+
+    <div class="startup-grid">
+
+      <!-- Ouwba -->
+      <div class="startup-card leader">
+        <div class="startup-name">🏆 Ouwba</div>
+        <div class="startup-desc">ISO 27001 & SOC 2 Automation</div>
+        <div class="startup-capital">€145,000</div>
+        <div class="startup-stats">
+          <div class="startup-stat-item">
+            <span class="startup-stat-num green">8</span>
+            <span class="startup-stat-label">Interested</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num red">13</span>
+            <span class="startup-stat-label">Passed</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num blue">4</span>
+            <span class="startup-stat-label">Mentors</span>
+          </div>
+        </div>
+        <div class="conversion-bar-wrap">
+          <div class="conversion-bar-label"><span>Conversion</span><span>38%</span></div>
+          <div class="conversion-bar"><div class="conversion-bar-fill" style="width:38%"></div></div>
+        </div>
+      </div>
+
+      <!-- Kinvault -->
+      <div class="startup-card">
+        <div class="startup-name">Kinvault</div>
+        <div class="startup-desc">Secure essential document storage</div>
+        <div class="startup-capital">€102,500</div>
+        <div class="startup-stats">
+          <div class="startup-stat-item">
+            <span class="startup-stat-num green">7</span>
+            <span class="startup-stat-label">Interested</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num red">14</span>
+            <span class="startup-stat-label">Passed</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num blue">3</span>
+            <span class="startup-stat-label">Mentors</span>
+          </div>
+        </div>
+        <div class="conversion-bar-wrap">
+          <div class="conversion-bar-label"><span>Conversion</span><span>33%</span></div>
+          <div class="conversion-bar"><div class="conversion-bar-fill" style="width:33%"></div></div>
+        </div>
+      </div>
+
+      <!-- Saveria -->
+      <div class="startup-card">
+        <div class="startup-name">Saveria</div>
+        <div class="startup-desc">AI platform for SMBs & accountants</div>
+        <div class="startup-capital">€95,000</div>
+        <div class="startup-stats">
+          <div class="startup-stat-item">
+            <span class="startup-stat-num green">7</span>
+            <span class="startup-stat-label">Interested</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num red">17</span>
+            <span class="startup-stat-label">Passed</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num blue">6</span>
+            <span class="startup-stat-label">Mentors</span>
+          </div>
+        </div>
+        <div class="conversion-bar-wrap">
+          <div class="conversion-bar-label"><span>Conversion</span><span>29%</span></div>
+          <div class="conversion-bar"><div class="conversion-bar-fill" style="width:29%"></div></div>
+        </div>
+      </div>
+
+      <!-- Intelligent Core -->
+      <div class="startup-card">
+        <div class="startup-name">Intelligent Core</div>
+        <div class="startup-desc">Vertically integrated AI for Oil & Gas</div>
+        <div class="startup-capital">€52,500</div>
+        <div class="startup-stats">
+          <div class="startup-stat-item">
+            <span class="startup-stat-num green">7</span>
+            <span class="startup-stat-label">Interested</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num red">22</span>
+            <span class="startup-stat-label">Passed</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num blue">6</span>
+            <span class="startup-stat-label">Mentors</span>
+          </div>
+        </div>
+        <div class="conversion-bar-wrap">
+          <div class="conversion-bar-label"><span>Conversion</span><span>24%</span></div>
+          <div class="conversion-bar"><div class="conversion-bar-fill" style="width:24%"></div></div>
+        </div>
+      </div>
+
+      <!-- Blumana -->
+      <div class="startup-card">
+        <div class="startup-name">Blumana</div>
+        <div class="startup-desc">Agentic AI Consumer Voice platform</div>
+        <div class="startup-capital">€37,500</div>
+        <div class="startup-stats">
+          <div class="startup-stat-item">
+            <span class="startup-stat-num green">5</span>
+            <span class="startup-stat-label">Interested</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num red">17</span>
+            <span class="startup-stat-label">Passed</span>
+          </div>
+          <div class="startup-stat-item">
+            <span class="startup-stat-num blue">2</span>
+            <span class="startup-stat-label">Mentors</span>
+          </div>
+        </div>
+        <div class="conversion-bar-wrap">
+          <div class="conversion-bar-label"><span>Conversion</span><span>23%</span></div>
+          <div class="conversion-bar"><div class="conversion-bar-fill" style="width:23%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-startup pass reasons -->
+    <div class="chart-box" style="margin-top:0">
+      <div class="chart-box-title"><strong>Pass Reasons by Startup</strong>Why investors passed — grouped per company</div>
+      <div class="chart-wrap"><canvas id="passReasonsChart" height="120"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: ACTIONABLE INSIGHTS -->
+  <div class="section">
+    <div class="section-label">04 — Actionable Insights</div>
+    <div class="section-title">What the Data Is Really Saying</div>
+    <p class="section-desc">Beyond the headline numbers, here are the patterns that should drive immediate follow-up actions for startups and the Inovexus team.</p>
+
+    <div class="divider-row">
+
+      <!-- Insight: Need more info -->
+      <div class="insight-box warning">
+        <div class="insight-label warn">🔶 Key Opportunity</div>
+        <div class="insight-title">17 Passes are Potentially Recoverable</div>
+        <div class="insight-body">
+          Of the 83 total passes, <strong>17 (20.5%)</strong> were explicitly because the investor said <strong>"I need more information"</strong> — not because they were fundamentally uninterested. These investors haven't rejected the startup; they just didn't have enough to commit. <strong>Saveria (5 passes), Kinvault (4), and Intelligent Core (4)</strong> are the biggest opportunities here.
+          <br><br>
+          This is the most actionable signal in the entire dataset. A targeted follow-up with a one-pager, deck, or case study could realistically convert several of these to interested investors.
+        </div>
+
+        <table class="recoverable-table">
+          <thead>
+            <tr>
+              <th>Investor</th>
+              <th>Needs Info On</th>
+              <th>Already Interested In</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="investor-name">Tardy Loïc</div><div class="investor-email">loic.tardy@yahoo.fr</div></td>
+              <td>
+                <span class="startup-tag tag-needinfo">Kinvault</span>
+                <span class="startup-tag tag-needinfo">Blumana</span>
+                <span class="startup-tag tag-needinfo">Saveria</span>
+                <span class="startup-tag tag-needinfo">Intelligent Core</span>
+              </td>
+              <td><span class="startup-tag tag-interested">Ouwba</span></td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">DANGÉ Ronnie</div><div class="investor-email">ronniedange@gmail.com</div></td>
+              <td>
+                <span class="startup-tag tag-needinfo">Kinvault</span>
+                <span class="startup-tag tag-needinfo">Blumana</span>
+                <span class="startup-tag tag-needinfo">Saveria</span>
+              </td>
+              <td><span class="startup-tag tag-interested">Ouwba</span></td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Frédéric CHEN</div><div class="investor-email">fredericchen@gmail.com</div></td>
+              <td>
+                <span class="startup-tag tag-needinfo">Kinvault</span>
+                <span class="startup-tag tag-needinfo">Intelligent Core</span>
+              </td>
+              <td>
+                <span class="startup-tag tag-interested">Ouwba</span>
+                <span class="startup-tag tag-interested">Blumana</span>
+                <span class="startup-tag tag-interested">Saveria</span>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Daniel Lindegger</div><div class="investor-email">lindeggerdaniel@gmail.com</div></td>
+              <td><span class="startup-tag tag-needinfo">Saveria</span></td>
+              <td>
+                <span class="startup-tag tag-interested">Ouwba</span>
+                <span class="startup-tag tag-interested">Kinvault</span>
+                <span class="startup-tag tag-interested">Blumana</span>
+                <span class="startup-tag tag-interested">Intelligent Core</span>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Guillaume Fazekas</div><div class="investor-email">guillaume.fazekas@blackfin.com</div></td>
+              <td><span class="startup-tag tag-needinfo">Intelligent Core</span></td>
+              <td>
+                <span class="startup-tag tag-interested">Ouwba</span>
+                <span class="startup-tag tag-interested">Kinvault</span>
+                <span class="startup-tag tag-interested">Saveria</span>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Vincent Dujardin</div><div class="investor-email">vincentdujardin23@gmail.com</div></td>
+              <td>
+                <span class="startup-tag tag-needinfo">Ouwba</span>
+                <span class="startup-tag tag-needinfo">Kinvault</span>
+              </td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Damien</div><div class="investor-email">dcrequer@tasterh.fr</div></td>
+              <td>
+                <span class="startup-tag tag-needinfo">Blumana</span>
+                <span class="startup-tag tag-needinfo">Saveria</span>
+              </td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Vivien krotkine</div><div class="investor-email">niourkyo@gmail.com</div></td>
+              <td><span class="startup-tag tag-needinfo">Saveria</span></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><div class="investor-name">Irina Serban</div><div class="investor-email">iserban@lexelians.com</div></td>
+              <td><span class="startup-tag tag-needinfo">Intelligent Core</span></td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pass reasons breakdown -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="insight-box">
+          <div class="insight-label info">📊 Pass Analysis</div>
+          <div class="insight-title">Why Investors Passed</div>
+          <div class="insight-body">83 total passes across all startups. The structural mismatches (thesis + space) account for <strong>66% of passes</strong> and are harder to convert. The 20.5% "need more info" and 13.3% "wrong timing" are the actionable segment.</div>
+          <div class="reason-list">
+            <div class="reason-item">
+              <div class="reason-header">
+                <span class="reason-name">Not investing in this space</span>
+                <span class="reason-count">32 passes</span>
+              </div>
+              <div class="reason-bar"><div class="reason-bar-fill" style="width:100%; background: linear-gradient(90deg, #e84b4b88, #e84b4b);"></div></div>
+              <div class="reason-note">Structural — difficult to address</div>
+            </div>
+            <div class="reason-item">
+              <div class="reason-header">
+                <span class="reason-name">Not a fit for my thesis</span>
+                <span class="reason-count">23 passes</span>
+              </div>
+              <div class="reason-bar"><div class="reason-bar-fill" style="width:72%; background: linear-gradient(90deg, #e87a4b88, #e87a4b);"></div></div>
+              <div class="reason-note">Structural — different mandate</div>
+            </div>
+            <div class="reason-item">
+              <div class="reason-header">
+                <span class="reason-name" style="color: var(--amber); font-weight:600;">⚡ I need more information</span>
+                <span class="reason-count" style="color:var(--amber);">17 passes</span>
+              </div>
+              <div class="reason-bar"><div class="reason-bar-fill" style="width:53%; background: linear-gradient(90deg, var(--amber), #f0c060);"></div></div>
+              <div class="reason-note" style="color:var(--amber);">🎯 Recoverable — send materials!</div>
+            </div>
+            <div class="reason-item">
+              <div class="reason-header">
+                <span class="reason-name">Not the right timing</span>
+                <span class="reason-count">11 passes</span>
+              </div>
+              <div class="reason-bar"><div class="reason-bar-fill" style="width:34%; background: linear-gradient(90deg, #7b8099, #9ba0b4);"></div></div>
+              <div class="reason-note">Keep warm — re-engage in 3–6 months</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-box opportunity">
+          <div class="insight-label opp">✅ Timing Recoveries</div>
+          <div class="insight-title">11 "Wrong Timing" Passes</div>
+          <div class="insight-body">
+            Ouwba received <strong>5 of the 11</strong> "not the right timing" passes. These investors are interested in the category but not ready now. Add them to a <strong>quarterly newsletter or pipeline tracker</strong> — don't let them go cold. Key names: <strong>Marc Frey, Vivien krotkine, Thierry Varona, Baptiste Attinault, Martin Planes</strong>.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECTION 5: INVESTMENT BRACKETS + TOP INVESTORS -->
+  <div class="section">
+    <div class="section-label">05 — Investor Profiles</div>
+    <div class="section-title">Ticket Sizes & Top Prospects</div>
+    <p class="section-desc">Understanding who's ready to write big checks and who your most engaged multi-startup investors are.</p>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-box-title"><strong>Investment Bracket Distribution</strong>Across all 34 "interested" responses</div>
+        <br>
+        <div class="bracket-row">
+          <div class="bracket-label">5–10k €</div>
+          <div class="bracket-bar-wrap"><div class="bracket-bar"><div class="bracket-bar-fill" style="width:100%"></div></div></div>
+          <div class="bracket-count">22</div>
+        </div>
+        <div class="bracket-row">
+          <div class="bracket-label">10–20k €</div>
+          <div class="bracket-bar-wrap"><div class="bracket-bar"><div class="bracket-bar-fill" style="width:18%"></div></div></div>
+          <div class="bracket-count">4</div>
+        </div>
+        <div class="bracket-row">
+          <div class="bracket-label">50k €+</div>
+          <div class="bracket-bar-wrap"><div class="bracket-bar"><div class="bracket-bar-fill" style="width:23%"></div></div></div>
+          <div class="bracket-count">5</div>
+        </div>
+        <div class="bracket-row">
+          <div class="bracket-label">Just mentoring</div>
+          <div class="bracket-bar-wrap"><div class="bracket-bar"><div class="bracket-bar-fill" style="width:5%"></div></div></div>
+          <div class="bracket-count">1</div>
+        </div>
+        <br>
+        <div style="font-size:12px; color:var(--muted); line-height:1.6;">
+          <strong style="color:var(--text);">High-value alert:</strong> Guillaume Fazekas (Blackfin) marked 50k€+ for <strong>Ouwba, Kinvault, and Saveria</strong> — up to €150k+ from a single investor. DANGÉ Ronnie also has 50k€+ interest in Ouwba. These two deserve immediate follow-up priority.
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-box-title"><strong>Most Engaged Investors</strong>By number of startups they're interested in</div>
+        <br>
+        <div class="investor-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="investor-card">
+            <div class="investor-card-name">Ivan communod</div>
+            <div class="investor-card-email">ivan.communod@gmail.com</div>
+            <div class="investor-startups">
+              <span class="startup-tag tag-interested">Ouwba</span>
+              <span class="startup-tag tag-interested">Kinvault</span>
+              <span class="startup-tag tag-interested">Saveria</span>
+              <span class="startup-tag tag-interested">Intelligent Core</span>
+            </div>
+          </div>
+          <div class="investor-card">
+            <div class="investor-card-name">Daniel Lindegger</div>
+            <div class="investor-card-email">lindeggerdaniel@gmail.com</div>
+            <div class="investor-startups">
+              <span class="startup-tag tag-interested">Ouwba</span>
+              <span class="startup-tag tag-interested">Kinvault</span>
+              <span class="startup-tag tag-interested">Blumana</span>
+              <span class="startup-tag tag-interested">Intelligent Core</span>
+            </div>
+          </div>
+          <div class="investor-card">
+            <div class="investor-card-name">Guillaume Fazekas</div>
+            <div class="investor-card-email">blackfin.com — 50k€+</div>
+            <div class="investor-startups">
+              <span class="startup-tag tag-interested">Ouwba</span>
+              <span class="startup-tag tag-interested">Kinvault</span>
+              <span class="startup-tag tag-interested">Saveria</span>
+            </div>
+          </div>
+          <div class="investor-card">
+            <div class="investor-card-name">Frédéric CHEN</div>
+            <div class="investor-card-email">fredericchen@gmail.com</div>
+            <div class="investor-startups">
+              <span class="startup-tag tag-interested">Ouwba</span>
+              <span class="startup-tag tag-interested">Blumana</span>
+              <span class="startup-tag tag-interested">Saveria</span>
+            </div>
+          </div>
+          <div class="investor-card">
+            <div class="investor-card-name">Philippe Boué</div>
+            <div class="investor-card-email">philippegboue@gmail.com</div>
+            <div class="investor-startups">
+              <span class="startup-tag tag-interested">Kinvault</span>
+              <span class="startup-tag tag-interested">Saveria</span>
+              <span class="startup-tag tag-interested">Intelligent Core</span>
+            </div>
+          </div>
+          <div class="investor-card">
+            <div class="investor-card-name">Miguel Olivares-Mendez</div>
+            <div class="investor-card-email">uni.lu</div>
+            <div class="investor-startups">
+              <span class="startup-tag tag-interested">Kinvault</span>
+              <span class="startup-tag tag-interested">Blumana</span>
+              <span class="startup-tag tag-interested">Intelligent Core</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: MENTOR AREAS -->
+  <div class="section">
+    <div class="section-label">06 — Mentoring & Expertise</div>
+    <div class="section-title">What Help Investors Are Offering</div>
+    <p class="section-desc">11 attendees expressed interest in mentoring. Here's a breakdown of the expertise areas they're willing to contribute — by startup.</p>
+
+    <div class="area-startup-row">
+      <div class="area-startup-block">
+        <div class="area-startup-name">SAVERIA</div>
+        <div class="area-cloud">
+          <span class="area-tag" style="background:rgba(75,123,232,0.1);color:#7ba0f0;border-color:rgba(75,123,232,0.2)">Business Dev</span>
+          <span class="area-tag" style="background:rgba(75,123,232,0.1);color:#7ba0f0;border-color:rgba(75,123,232,0.2)">Partnerships</span>
+          <span class="area-tag" style="background:rgba(75,123,232,0.1);color:#7ba0f0;border-color:rgba(75,123,232,0.2)">Sales</span>
+          <span class="area-tag" style="background:rgba(75,123,232,0.1);color:#7ba0f0;border-color:rgba(75,123,232,0.2)">Product</span>
+          <span class="area-tag" style="background:rgba(75,123,232,0.1);color:#7ba0f0;border-color:rgba(75,123,232,0.2)">Pricing</span>
+        </div>
+      </div>
+      <div class="area-startup-block">
+        <div class="area-startup-name">INTELLIGENT CORE</div>
+        <div class="area-cloud">
+          <span class="area-tag" style="background:rgba(232,184,75,0.1);color:#f0c060;border-color:rgba(232,184,75,0.2)">Internationalization</span>
+          <span class="area-tag" style="background:rgba(232,184,75,0.1);color:#f0c060;border-color:rgba(232,184,75,0.2)">Sales</span>
+          <span class="area-tag" style="background:rgba(232,184,75,0.1);color:#f0c060;border-color:rgba(232,184,75,0.2)">GTM</span>
+          <span class="area-tag" style="background:rgba(232,184,75,0.1);color:#f0c060;border-color:rgba(232,184,75,0.2)">Partnerships</span>
+          <span class="area-tag" style="background:rgba(232,184,75,0.1);color:#f0c060;border-color:rgba(232,184,75,0.2)">Product</span>
+        </div>
+      </div>
+      <div class="area-startup-block">
+        <div class="area-startup-name">OUWBA</div>
+        <div class="area-cloud">
+          <span class="area-tag" style="background:rgba(62,207,142,0.1);color:#5ddfaa;border-color:rgba(62,207,142,0.2)">Sales & GTM</span>
+          <span class="area-tag" style="background:rgba(62,207,142,0.1);color:#5ddfaa;border-color:rgba(62,207,142,0.2)">Product</span>
+          <span class="area-tag" style="background:rgba(62,207,142,0.1);color:#5ddfaa;border-color:rgba(62,207,142,0.2)">Internationalisation</span>
+        </div>
+      </div>
+      <div class="area-startup-block">
+        <div class="area-startup-name">KINVAULT</div>
+        <div class="area-cloud">
+          <span class="area-tag" style="background:rgba(232,75,75,0.1);color:#f07070;border-color:rgba(232,75,75,0.2)">Enterprise Sales</span>
+          <span class="area-tag" style="background:rgba(232,75,75,0.1);color:#f07070;border-color:rgba(232,75,75,0.2)">Internationalisation</span>
+          <span class="area-tag" style="background:rgba(232,75,75,0.1);color:#f07070;border-color:rgba(232,75,75,0.2)">GTM</span>
+          <span class="area-tag" style="background:rgba(232,75,75,0.1);color:#f07070;border-color:rgba(232,75,75,0.2)">Product Governance</span>
+        </div>
+      </div>
+      <div class="area-startup-block">
+        <div class="area-startup-name">BLUMANA</div>
+        <div class="area-cloud">
+          <span class="area-tag" style="background:rgba(162,75,232,0.1);color:#c07aea;border-color:rgba(162,75,232,0.2)">GTM</span>
+          <span class="area-tag" style="background:rgba(162,75,232,0.1);color:#c07aea;border-color:rgba(162,75,232,0.2)">Sales</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: SUMMARY & NEXT STEPS -->
+  <div class="section">
+    <div class="section-label">07 — Summary & Next Steps</div>
+    <div class="section-title">Priority Action List</div>
+    <p class="section-desc">Turn these numbers into momentum. Here's what should happen in the next 48 hours, week, and month.</p>
+
+    <div class="chart-row triple">
+      <div class="insight-box" style="background: linear-gradient(135deg, rgba(232,184,75,0.06) 0%, var(--bg2) 100%); border-color: rgba(232,184,75,0.3);">
+        <div class="insight-label" style="background:rgba(232,184,75,0.12);color:var(--accent);">⚡ 48 Hours</div>
+        <div class="insight-title" style="font-size:17px;">Send Follow-Up Materials</div>
+        <div class="insight-body">
+          Contact all 9 investors who said <strong>"I need more information"</strong>. Each startup should prepare a 1-page summary with traction data, team, and ask. Especially urgent for <strong>Saveria</strong> (5 passes) and <strong>Kinvault</strong> (4 passes). Personalize per investor when possible.
+        </div>
+      </div>
+      <div class="insight-box" style="background: linear-gradient(135deg, rgba(75,123,232,0.06) 0%, var(--bg2) 100%); border-color: rgba(75,123,232,0.3);">
+        <div class="insight-label" style="background:rgba(75,123,232,0.12);color:var(--accent2);">📅 This Week</div>
+        <div class="insight-title" style="font-size:17px;">Chase the High-Value Prospects</div>
+        <div class="insight-body">
+          Schedule 1:1 calls with <strong>Guillaume Fazekas (Blackfin)</strong> who marked 50k€+ in 3 startups, and <strong>Ivan communod + Daniel Lindegger</strong> who are interested in 4 startups each. These are your highest potential conversations.
+        </div>
+      </div>
+      <div class="insight-box" style="background: linear-gradient(135deg, rgba(62,207,142,0.05) 0%, var(--bg2) 100%); border-color: rgba(62,207,142,0.25);">
+        <div class="insight-label opp">📬 This Month</div>
+        <div class="insight-title" style="font-size:17px;">Nurture the "Wrong Timing" List</div>
+        <div class="insight-body">
+          Add the 11 "not the right timing" investors to a quarterly update flow. Focus on <strong>Ouwba</strong> specifically — 5 of the 11 timing passes were for them alone. One quarterly milestone update could flip several of these.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+  <!-- SECTION 8: HOW TO IMPROVE -->
+  <div class="section">
+    <div class="section-label">08 — How to Improve</div>
+    <div class="section-title">What to Do Differently Next Time</div>
+    <p class="section-desc">Six concrete improvements grounded in the data — from team preparation to event format to investor experience.</p>
+
+    <div class="improve-grid">
+
+      <div class="improve-card">
+        <div class="improve-number">01</div>
+        <div class="improve-icon">🎯</div>
+        <div class="improve-title">Define Precise Roles Within the Team</div>
+        <div class="improve-body">
+          With 56 scans and 29 complete responses, <strong>27 investors scanned but didn't finish</strong>. A structured team with clear assignments — one person owning follow-up, another facilitating on-the-spot Q&A, another tracking hesitant investors live — would dramatically reduce drop-off. The "I need more information" pattern tells us doubts went unresolved in the room. <strong>Assign someone specifically to identify and address hesitant investors during the networking window</strong>, before they leave.
+        </div>
+        <div class="improve-tag">Team Ops</div>
+      </div>
+
+      <div class="improve-card">
+        <div class="improve-number">02</div>
+        <div class="improve-icon">🧠</div>
+        <div class="improve-title">Coach Founders on Strategic Networking</div>
+        <div class="improve-body">
+          The data shows that <strong>Intelligent Core had the lowest conversion (24%) despite equal investor interest (7)</strong> as top performers. This often comes down to the post-pitch conversation, not the pitch itself. Founders need training on: reading investor body language, asking qualifying questions early ("what would make this a fit for your thesis?"), and steering conversations toward commitment signals. <strong>A 30-min founder prep session before each event</strong> — with roleplay — would measurably improve conversions.
+        </div>
+        <div class="improve-tag">Founder Prep</div>
+      </div>
+
+      <div class="improve-card">
+        <div class="improve-number">03</div>
+        <div class="improve-icon">✂️</div>
+        <div class="improve-title">Consider Pitching 4 Startups Instead of 5</div>
+        <div class="improve-body">
+          With 5 startups, investor attention gets fragmented. This event's data shows a <strong>clear quality drop-off at the bottom</strong>: Blumana attracted only 5 interested investors and 2 mentor requests — the weakest numbers across the board, suggesting it may have been squeezed for time and attention. Reducing to 4 startups gives each founder more floor time, more networking time with investors, and richer conversations. It may also raise the quality bar on selection, driving better average conversion rates.
+        </div>
+        <div class="improve-tag">Event Format</div>
+      </div>
+
+      <div class="improve-card">
+        <div class="improve-number">04</div>
+        <div class="improve-icon">🔍</div>
+        <div class="improve-title">Pre-Screen Investor–Startup Fit</div>
+        <div class="improve-body">
+          <strong>55 of 83 passes (66%) were purely structural</strong> — wrong thesis or wrong space. This is mostly noise that could be filtered before the event. Sharing a brief investor profile survey (sectors, stage, ticket size) 48 hours before, then providing each investor with a curated shortlist of 2–3 startups most aligned to their thesis, would dramatically improve the signal-to-noise ratio. Quality of conversations matters more than volume of scans.
+        </div>
+        <div class="improve-tag">Investor Experience</div>
+      </div>
+
+      <div class="improve-card">
+        <div class="improve-number">05</div>
+        <div class="improve-icon">📦</div>
+        <div class="improve-title">Standardise a "Leave-Behind" Information Pack</div>
+        <div class="improve-body">
+          17 passes were explicitly "I need more information." This means the pitch alone wasn't enough — but neither side had a structured way to bridge the gap in the room. <strong>Each startup should have a QR-linked digital pack</strong> (1-page summary, deck, key metrics, founder bio) accessible instantly from their QR code. This turns a moment of hesitation into a 30-second resolution. It also gives investors something concrete to review overnight, accelerating their decision timeline.
+        </div>
+        <div class="improve-tag">Startup Readiness</div>
+      </div>
+
+      <div class="improve-card">
+        <div class="improve-number">06</div>
+        <div class="improve-icon">📈</div>
+        <div class="improve-title">Convert the Scan-to-Response Gap</div>
+        <div class="improve-body">
+          <strong>56 scans but only 29 complete responses = 27 investors who engaged but didn't commit a verdict.</strong> This is a hidden pool of potential. Options to address it: shorten the form to 3 questions max for on-the-spot completion, send a 24-hour post-event nudge to all scanned contacts, or have team members actively walk investors through the form during the networking session. Even converting 5 more incomplete responses per event compounds significantly over time.
+        </div>
+        <div class="improve-tag">Engagement Funnel</div>
+      </div>
+
+    </div>
+  </div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-brand">Inovexus</div>
+  <div class="footer-note">Confidential — Internal Report — Generated May 7, 2026 · 5 startups · 29 respondents · €432,500 potential</div>
+</div>
+
+<script>
+const labels = ['Q3 2024', 'Q4 2024', 'Q2 2025', 'Q3 2025', 'Q1 2026', 'Current'];
+
+const gridColor = 'rgba(255,255,255,0.05)';
+const tickColor = '#7b8099';
+const chartFont = { family: "'DM Mono', monospace", size: 11 };
+
+Chart.defaults.color = tickColor;
+
+// Capital Chart
+new Chart(document.getElementById('capitalChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      data: [80000, 220000, 90000, 335000, 515000, 432500],
+      backgroundColor: ['#2a4a8e','#2a4a8e','#2a4a8e','#2a4a8e','#2a4a8e','#c4782a'],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => `€${ctx.raw.toLocaleString()}` }
+    }},
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { font: chartFont } },
+      y: { grid: { color: gridColor }, ticks: { font: chartFont, callback: v => `€${(v/1000).toFixed(0)}k` } }
+    }
+  }
+});
+
+// Scans + Responses
+new Chart(document.getElementById('scansChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Unique Scans', data: [34, 24, 28, 47, 45, 56], backgroundColor: '#2a4a8e', borderRadius: 4, borderSkipped: false },
+      { label: 'Complete Responses', data: [11, 11, 12, 21, 25, 29], backgroundColor: '#c4782a', borderRadius: 4, borderSkipped: false }
+    ]
+  },
+  options: {
+    plugins: { legend: { labels: { font: chartFont, boxWidth: 12, padding: 16 } } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { font: chartFont } },
+      y: { grid: { color: gridColor }, ticks: { font: chartFont } }
+    }
+  }
+});
+
+// Attendees
+new Chart(document.getElementById('attendeesChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Attendees',
+      data: [44, 44, 50, 82, 81, 75],
+      borderColor: '#4b7be8',
+      backgroundColor: 'rgba(75,123,232,0.12)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#4b7be8',
+      pointRadius: 5,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { font: chartFont } },
+      y: { grid: { color: gridColor }, ticks: { font: chartFont } }
+    }
+  }
+});
+
+// Mentoring chart
+new Chart(document.getElementById('mentoringChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      data: [0, 7, 11, 9, 10, 11],
+      backgroundColor: ['#c4782a','#c4782a','#c4782a','#c4782a','#c4782a','#2a4a8e'],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { font: chartFont } },
+      y: { grid: { color: gridColor }, ticks: { font: chartFont }, min: 0, max: 14 }
+    }
+  }
+});
+
+// Pass Reasons by Startup - grouped bar
+new Chart(document.getElementById('passReasonsChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Intelligent Core', 'Saveria', 'Blumana', 'Kinvault', 'Ouwba'],
+    datasets: [
+      { label: 'Need More Info', data: [4, 5, 3, 4, 1], backgroundColor: '#c4782a', borderRadius: 3 },
+      { label: 'Not in this Space', data: [12, 6, 7, 4, 3], backgroundColor: '#1e2e5a', borderRadius: 3 },
+      { label: 'Not Thesis Fit', data: [6, 4, 6, 3, 4], backgroundColor: '#2a4a8e', borderRadius: 3 },
+      { label: 'Wrong Timing', data: [0, 2, 1, 3, 5], backgroundColor: '#4a4e6a', borderRadius: 3 },
+    ]
+  },
+  options: {
+    plugins: { legend: { labels: { font: chartFont, boxWidth: 12, padding: 12 } } },
+    scales: {
+      x: { stacked: true, grid: { color: gridColor }, ticks: { font: chartFont } },
+      y: { stacked: true, grid: { color: gridColor }, ticks: { font: chartFont } }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
